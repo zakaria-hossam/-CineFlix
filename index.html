@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineFlix - منصة الأفلام العالمية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content glass">
+            <span class="close-btn">&times;</span>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">تسجيل الدخول</button>
+                <button class="auth-tab" data-tab="register">حساب جديد</button>
+            </div>
+            <div id="login-form" class="auth-form active">
+                <h2>مرحباً بعودتك</h2>
+                <input type="email" id="login-email" placeholder="البريد الإلكتروني" required>
+                <input type="password" id="login-password" placeholder="كلمة المرور" required>
+                <button class="btn-primary" onclick="app.auth.login()">دخول</button>
+            </div>
+            <div id="register-form" class="auth-form">
+                <h2>إنشاء حساب</h2>
+                <input type="text" id="register-name" placeholder="الاسم الكامل" required>
+                <input type="email" id="register-email" placeholder="البريد الإلكتروني" required>
+                <input type="password" id="register-password" placeholder="كلمة المرور" required>
+                <button class="btn-primary" onclick="app.auth.register()">تسجيل</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trailer Modal -->
+    <div id="trailer-modal" class="modal">
+        <div class="modal-content trailer-modal">
+            <span class="close-btn">&times;</span>
+            <div id="trailer-container"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header class="glass-header">
+            <div class="navbar">
+                <button class="navbar-menu-btn">
+                    <span class="one"></span>
+                    <span class="two"></span>
+                    <span class="three"></span>
+                </button>
+
+                <a href="index.html" class="navbar-brand">
+                    <i class="fas fa-film"></i>
+                    <span>CineFlix</span>
+                </a>
+
+                <nav>
+                    <ul class="navbar-nav">
+                        <li><a href="index.html" class="navbar-link active">الرئيسية</a></li>
+                        <li><a href="#category" class="navbar-link">التصنيفات</a></li>
+                        <li><a href="#live" class="navbar-link indicator">بث مباشر</a></li>
+                        <li><a href="#watchlist" class="navbar-link">المفضلة</a></li>
+                    </ul>
+                </nav>
+
+                <div class="navbar-actions">
+                    <button class="theme-toggle" onclick="app.ui.toggleTheme()">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    <form class="navbar-form" onsubmit="return false;">
+                        <input type="text" id="global-search" placeholder="ابحث عن فيلم..." class="navbar-form-search">
+                        <button class="navbar-form-btn" onclick="app.movies.search()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <button class="navbar-form-close" onclick="app.ui.closeSearch()">
+                            <i class="fas fa-times-circle"></i>
+                        </button>
+                    </form>
+
+                    <button class="navbar-search-btn" onclick="app.ui.openSearch()">
+                        <i class="fas fa-search"></i>
+                    </button>
+
+                    <div id="user-section">
+                        <a href="#" class="navbar-signin" onclick="app.ui.openAuth()">
+                            <span>تسجيل الدخول</span>
+                            <i class="fas fa-sign-in-alt"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Banner Section -->
+            <section class="banner">
+                <div class="banner-card">
+                    <img src="https://i.postimg.cc/Y9SMdz0P/John-Wick-3.jpg" alt="banner" class="banner-img">
+                    <div class="card-content">
+                        <div class="card-info">
+                            <div class="genre"><i class="fas fa-film"></i><span>أكشن/إثارة</span></div>
+                            <div class="year"><i class="fas fa-calendar"></i><span>2019</span></div>
+                            <div class="duration"><i class="fas fa-clock"></i><span>2h 11min</span></div>
+                            <div class="quality">4K</div>
+                        </div>
+                        <h2 class="card-title">John Wick: Chapter 3 - Parabellum</h2>
+                        <p class="card-desc">يحاول جون ويك الهروب من نيويورك بعد كسره قواعد الفندق Continental.</p>
+                        <div class="banner-actions">
+                            <button class="btn-play" onclick="app.ui.openTrailer('John Wick 3')">
+                                <i class="fas fa-play"></i> مشاهدة الآن
+                            </button>
+                            <button class="btn-add" onclick="app.watchlist.add(0)">
+                                <i class="fas fa-plus"></i> المفضلة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Movies Section -->
+            <section class="movies" id="movies">
+                <div class="section-header">
+                    <h2 class="section-heading">استكشف الأفلام</h2>
+                    <div class="filter-bar glass">
+                        <div class="filter-dropdowns">
+                            <select id="genre-filter" onchange="app.movies.filter()">
+                                <option value="all">كل الأنواع</option>
+                                <option value="action">أكشن</option>
+                                <option value="adventure">مغامرة</option>
+                                <option value="animation"> animation</option>
+                                <option value="comedy">كوميدي</option>
+                                <option value="drama">دراما</option>
+                                <option value="fantasy">خيال</option>
+                                <option value="horror">رعب</option>
+                                <option value="scifi">خيال علمي</option>
+                                <option value="war">حرب</option>
+                            </select>
+                            <select id="year-filter" onchange="app.movies.filter()">
+                                <option value="all">كل السنوات</option>
+                                <option value="2024">2024</option>
+                                <option value="2020-2023">2020-2023</option>
+                                <option value="2010-2019">2010-2019</option>
+                                <option value="2000-2009">2000-2009</option>
+                                <option value="1980-1999">1980-1999</option>
+                            </select>
+                        </div>
+                        <div class="filter-radios">
+                            <input type="radio" name="grade" id="featured" checked onchange="app.movies.filter()">
+                            <label for="featured">المميز</label>
+                            <input type="radio" name="grade" id="popular" onchange="app.movies.filter()">
+                            <label for="popular">الشائع</label>
+                            <input type="radio" name="grade" id="newest" onchange="app.movies.filter()">
+                            <label for="newest">الأحدث</label>
+                            <div class="checked-radio-bg"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skeleton Loader -->
+                <div id="skeleton-loader" class="movies-grid">
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+                </div>
+
+                <div id="movies-grid" class="movies-grid" style="display:none;"></div>
+
+                <div id="search-results-info" class="search-info" style="display:none;">
+                    <span id="results-count"></span>
+                    <button class="btn-clear" onclick="app.movies.clearSearch()">مسح البحث</button>
+                </div>
+
+                <button class="load-more glass" onclick="app.movies.loadMore()">
+                    <i class="fas fa-spinner"></i> تحميل المزيد
+                </button>
+            </section>
+
+            <!-- Category Section -->
+            <section class="category" id="category">
+                <h2 class="section-heading">التصنيفات</h2>
+                <div class="category-grid" id="category-grid">
+                    <!-- Generated by JS -->
+                </div>
+            </section>
+
+            <!-- Watchlist Section -->
+            <section class="watchlist-section" id="watchlist">
+                <h2 class="section-heading">المفضلة</h2>
+                <div id="watchlist-grid" class="movies-grid">
+                    <p class="empty-state">لا توجد أفلام في المفضلة. أضف بعض الأفلام!</p>
+                </div>
+            </section>
+
+            <!-- Live Section -->
+            <section class="live" id="live">
+                <h2 class="section-heading">بث مباشر</h2>
+                <div class="live-grid" id="live-grid">
+                    <!-- Generated by JS -->
+                </div>
+            </section>
+        </main>
+
+        <footer class="glass-footer">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <i class="fas fa-film"></i>
+                        <span>CineFlix</span>
+                    </div>
+                    <p class="slogan">أفضل منصة لمشاهدة الأفلام والمسلسلات عبر الإنترنت</p>
+                    <div class="social-link">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <ul>
+                        <h4>CineFlix</h4>
+                        <li><a href="#">من نحن</a></li>
+                        <li><a href="#">الملف الشخصي</a></li>
+                        <li><a href="#">خطط الأسعار</a></li>
+                        <li><a href="#">تواصل معنا</a></li>
+                    </ul>
+                    <ul>
+                        <h4>تصفح</h4>
+                        <li><a href="#">بث مباشر</a></li>
+                        <li><a href="#">أخبار</a></li>
+                        <li><a href="#">رياضة</a></li>
+                        <li><a href="#">المكتبة</a></li>
+                    </ul>
+                    <ul>
+                        <h4>المحتوى</h4>
+                        <li><a href="#">مسلسلات</a></li>
+                        <li><a href="#">أفلام</a></li>
+                        <li><a href="#">أطفال</a></li>
+                        <li><a href="#">مجموعات</a></li>
+                    </ul>
+                    <ul>
+                        <h4>المساعدة</h4>
+                        <li><a href="#">الحساب والفواتير</a></li>
+                        <li><a href="#">الأجهزة المدعومة</a></li>
+                        <li><a href="#">إمكانية الوصول</a></li>
+                        <li><a href="#">الأسئلة الشائعة</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-copyright">
+                <div class="copyright">
+                    <p>&copy; 2026 CineFlix. جميع الحقوق محفوظة.</p>
+                </div>
+                <div class="wrapper">
+                    <a href="#">سياسة الخصوصية</a>
+                    <a href="#">شروط الاستخدام</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
